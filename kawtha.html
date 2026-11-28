@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>শুভ জন্মদিন! ✨</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Cinzel:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #070311;
+    --bg-mid: #1a092e;
+    --gold: #f7d560;
+    --gold-rich: #d49620;
+    --rose: #ff4d8d;
+    --border-gold: rgba(247, 213, 96, 0.42);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Hind Siliguri', sans-serif;
+    background:
+      radial-gradient(circle at 50% 10%, rgba(255, 77, 141, 0.16), transparent 42%),
+      radial-gradient(circle at 18% 85%, rgba(247, 213, 96, 0.12), transparent 45%),
+      linear-gradient(165deg, #220b3b 0%, var(--bg-mid) 48%, var(--bg-deep) 100%);
+    color: #fff;
+    min-height: 100vh;
+    overflow-x: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  /* ফোরগ্রাউন্ড ক্যানভাস (বেলুন, আতশবাজি ও ফুল সব কার্ডের ওপরে থাকবে) */
+  #fx-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  /* প্রথম ধাপ: বড় কভার ফটো স্ক্রিন */
+  #cover-screen {
+    text-align: center;
+    padding: 24px 18px;
+    z-index: 20;
+    transition: opacity 0.75s ease, transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    max-width: 420px;
+    width: 100%;
+  }
+
+  #cover-screen.hide {
+    opacity: 0;
+    transform: scale(0.92) translateY(-18px);
+    pointer-events: none;
+    position: absolute;
+  }
+
+  .cover-label {
+    display: inline-block;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--gold);
+    background: rgba(247, 213, 96, 0.12);
+    border: 1px solid rgba(247, 213, 96, 0.35);
+    padding: 5px 16px;
+    border-radius: 30px;
+    margin-bottom: 18px;
+    letter-spacing: 0.5px;
+  }
+
+  .big-pic-frame {
+    position: relative;
+    width: 270px;
+    height: 330px;
+    margin: 0 auto 22px;
+    padding: 8px;
+    border-radius: 34px;
+    background: linear-gradient(135deg, #fff0a6, #f5b935, #ff4d8d, #9b5de5, #fff0a6);
+    background-size: 250% 250%;
+    animation: frameShift 6s ease infinite, floatCover 3.4s ease-in-out infinite;
+    box-shadow: 0 22px 55px rgba(0, 0, 0, 0.75), 0 0 40px rgba(247, 213, 96, 0.38);
+    cursor: pointer;
+  }
+
+  .big-pic-frame:hover {
+    transform: scale(1.03);
+    box-shadow: 0 26px 65px rgba(0, 0, 0, 0.85), 0 0 55px rgba(255, 77, 141, 0.55);
+  }
+
+  .big-pic-inner {
+    width: 100%;
+    height: 100%;
+    border-radius: 27px;
+    overflow: hidden;
+    position: relative;
+    background: #140724;
+  }
+
+  .big-pic-inner img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .pic-shimmer {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(120deg, transparent 25%, rgba(255, 255, 255, 0.28) 50%, transparent 75%);
+    transform: translateX(-120%);
+    animation: shimmerSweep 3.2s infinite;
+    pointer-events: none;
+  }
+
+  .click-pic-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(135deg, #fff0a8 0%, #f5b935 52%, #dc8912 100%);
+    color: #190829;
+    font-family: 'Hind Siliguri', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    padding: 13px 32px;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 0 28px rgba(247, 213, 96, 0.65), inset 0 2px 3px rgba(255, 255, 255, 0.85);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    animation: pulseGold 2.2s infinite;
+  }
+
+  .click-pic-btn:hover {
+    transform: translateY(-2px) scale(1.04);
+  }
+
+  /* দ্বিতীয় ধাপ: আল্ট্রা-প্রিমিয়াম জন্মদিনের কার্ড */
+  #card-container {
+    display: none;
+    width: 92%;
+    max-width: 465px;
+    margin: 24px auto;
+    padding: 32px 22px 28px;
+    background: linear-gradient(165deg, rgba(46, 18, 78, 0.9), rgba(14, 6, 28, 0.96));
+    border: 1.5px solid var(--border-gold);
+    border-radius: 30px;
+    backdrop-filter: blur(18px);
+    box-shadow:
+      0 28px 70px rgba(0, 0, 0, 0.85),
+      0 0 48px rgba(247, 213, 96, 0.2),
+      inset 0 0 24px rgba(247, 213, 96, 0.08);
+    text-align: center;
+    position: relative;
+    z-index: 20;
+    opacity: 0;
+    transform: translateY(28px) scale(0.95);
+    transition: opacity 0.85s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  #card-container.show {
+    display: block;
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  /* চার কোণায় সোনালি প্রিমিয়াম বর্ডার অ্যাকসেন্ট */
+  .corner-ornament {
+    position: absolute;
+    width: 26px;
+    height: 26px;
+    border-color: var(--gold);
+    opacity: 0.75;
+    pointer-events: none;
+  }
+  .corner-tl { top: 12px; left: 12px; border-top: 2px solid; border-left: 2px solid; border-top-left-radius: 10px; }
+  .corner-tr { top: 12px; right: 12px; border-top: 2px solid; border-right: 2px solid; border-top-right-radius: 10px; }
+  .corner-bl { bottom: 12px; left: 12px; border-bottom: 2px solid; border-left: 2px solid; border-bottom-left-radius: 10px; }
+  .corner-br { bottom: 12px; right: 12px; border-bottom: 2px solid; border-right: 2px solid; border-bottom-right-radius: 10px; }
+
+  .top-badge {
+    display: inline-block;
+    padding: 5px 16px;
+    border-radius: 30px;
+    background: linear-gradient(90deg, rgba(247, 213, 96, 0.16), rgba(255, 77, 141, 0.18));
+    border: 1px solid rgba(247, 213, 96, 0.45);
+    color: #ffe89c;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 16px;
+    letter-spacing: 0.7px;
+  }
+
+  /* গোলাকার স্লাইডশো রিং */
+  .photo-ring-wrap {
+    position: relative;
+    width: 198px;
+    height: 198px;
+    margin: 0 auto 14px;
+    border-radius: 50%;
+    padding: 6px;
+    background: conic-gradient(from 0deg, #fff0a6, #ff4d8d, #b5179e, #00bbf9, #fff0a6);
+    box-shadow: 0 0 36px rgba(247, 213, 96, 0.45), 0 0 20px rgba(255, 77, 141, 0.35);
+  }
+
+  .photo-circle {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #130722;
+    border: 3px solid #170929;
+  }
+
+  .slide-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transform: scale(1.08);
+    transition: opacity 0.9s ease-in-out, transform 3.5s ease-out;
+  }
+
+  .slide-img.active {
+    opacity: 1;
+    transform: scale(1);
+    z-index: 2;
+  }
+
+  .slider-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .nav-arrow {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(247, 213, 96, 0.4);
+    color: var(--gold);
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: 0.2s;
+  }
+
+  .nav-arrow:hover {
+    background: var(--gold);
+    color: #180828;
+  }
+
+  .dots-wrap {
+    display: flex;
+    gap: 6px;
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.28);
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .dot.active {
+    width: 20px;
+    border-radius: 6px;
+    background: var(--gold);
+    box-shadow: 0 0 10px var(--gold);
+  }
+  .wish-heading {
+    font-size: 2.05rem;
+    font-weight: 700;
+    background: linear-gradient(90deg, #fff5bd, #f7d560, #ff85b3, #fff5bd);
+    background-size: 220% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shineText 4s linear infinite;
+    line-height: 1.25;
+  }
+
+  .person-name {
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 4px 0 12px;
+    text-shadow: 0 2px 14px rgba(255, 77, 141, 0.6);
+  }
+
+  .gold-divider {
+    width: 110px;
+    height: 2px;
+    margin: 0 auto 14px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  .wish-message {
+    font-size: 1.02rem;
+    line-height: 1.7;
+    color: #ece2fa;
+    background: rgba(255, 255, 255, 0.05);
+    padding: 14px 16px;
+    border-radius: 18px;
+    border: 1px solid rgba(247, 213, 96, 0.16);
+    margin-bottom: 16px;
+  }
+
+  .cake-box {
+    margin: 8px auto 16px;
+    cursor: pointer;
+    display: inline-block;
+    user-select: none;
+  }
+
+  .cake-emoji {
+    font-size: 3.4rem;
+    display: inline-block;
+    transition: transform 0.3s ease;
+    filter: drop-shadow(0 6px 16px rgba(247, 213, 96, 0.5));
+  }
+
+  .cake-box:hover .cake-emoji {
+    transform: scale(1.12);
+  }
+
+  .cake-hint {
+    font-size: 0.82rem;
+    color: var(--gold);
+    margin-top: 2px;
+  }
+
+  .action-row {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .mini-btn {
+    background: rgba(247, 213, 96, 0.13);
+    border: 1px solid rgba(247, 213, 96, 0.45);
+    color: #ffea9f;
+    font-family: 'Hind Siliguri', sans-serif;
+    font-size: 0.86rem;
+    font-weight: 600;
+    padding: 8px 14px;
+    border-radius: 30px;
+    cursor: pointer;
+    transition: 0.25s;
+  }
+
+  .mini-btn:hover {
+    background: var(--gold);
+    color: #180828;
+  }
+
+  @keyframes floatCover {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-9px); }
+  }
+
+  @keyframes frameShift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+
+  @keyframes shimmerSweep {
+    0% { transform: translateX(-120%); }
+    60%, 100% { transform: translateX(140%); }
+  }
+
+  @keyframes pulseGold {
+    0%, 100% { box-shadow: 0 0 24px rgba(247, 213, 96, 0.55); }
+    50% { box-shadow: 0 0 42px rgba(247, 213, 96, 0.95); }
+  }
+
+  @keyframes shineText {
+    to { background-position: 220% center; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- ফোরগ্রাউন্ড ক্যানভাস (বেলুন, আতশবাজি ও ফুল সব কার্ডের ওপরে থাকবে) -->
+  <canvas id="fx-canvas"></canvas>
+
+  <!-- প্রথম ধাপ: বড় ছবি ও Click the Pic বাটন -->
+  <div id="cover-screen">
+    <div class="cover-label">✨ A SPECIAL SURPRISE FOR YOU ✨</div>
+
+    <div class="big-pic-frame" onclick="openBirthdaySurprise()">
+      <div class="big-pic-inner">
+        <img id="cover-photo-img" src="" alt="Birthday Cover Photo">
+        <div class="pic-shimmer"></div>
+      </div>
+    </div>
+
+    <button class="click-pic-btn" onclick="openBirthdaySurprise()">
+      <span>Click the Pic</span>
+      <span>🎁</span>
+    </button>
+  </div>
+
+  <!-- দ্বিতীয় ধাপ: মূল প্রিমিয়াম জন্মদিনের কার্ড -->
+  <div id="card-container">
+    <div class="corner-ornament corner-tl"></div>
+    <div class="corner-ornament corner-tr"></div>
+    <div class="corner-ornament corner-bl"></div>
+    <div class="corner-ornament corner-br"></div>
+
+    <div class="top-badge">👑 ROYAL BIRTHDAY WISH 👑</div>
+
+    <!-- গোলের মাঝখানে স্লাইডশো -->
+    <div class="photo-ring-wrap">
+      <div class="photo-circle" id="photo-slideshow"></div>
+    </div>
+
+    <div class="slider-controls">
+      <button class="nav-arrow" onclick="changeSlide(-1)" title="আগের ছবি">❮</button>
+      <div class="dots-wrap" id="slider-dots"></div>
+      <button class="nav-arrow" onclick="changeSlide(1)" title="পরের ছবি">❯</button>
+    </div>
+
+    <h1 class="wish-heading">শুভ জন্মদিন!</h1>
+    <!-- এখানে নাম পরিবর্তন করবে -->
+    <h2 class="person-name">প্রিয় মানুষের নাম</h2>
+    <div class="gold-divider"></div>
+
+    <!-- এখানে শুভেচ্ছাবার্তা পরিবর্তন করবে -->
+    <p class="wish-message">
+      তোমার জন্মদিনে রইল অনেক অনেক শুভেচ্ছা, ভালোবাসা আর দোয়া। সামনের প্রতিটি দিন হোক আনন্দ, সুখ ও সাফল্যে ঝলমলে। সবসময় হাসিখুশি থেকো! 🎉🌹✨
+    </p>
+
+    <div class="cake-box" onclick="blowCandle()">
+      <div class="cake-emoji" id="cake-icon">🎂</div>
+      <div class="cake-hint" id="cake-text">মোমবাতি নেভাতে কেকের ওপর ক্লিক করো!</div>
+    </div>
+
+    <div class="action-row">
+      <button class="mini-btn" onclick="launchMegaFireworks()">🎆 আতশবাজি</button>
+      <button class="mini-btn" onclick="burstFlowerShower()">🌹 ফুলের বৃষ্টি</button>
+      <button class="mini-btn" id="music-btn" onclick="toggleMusic()">🎵 মিউজিক</button>
+    </div>
+  </div>
+<script>
+  // =========================================================================
+  // ১. প্রথম ধাপের বড় ছবির লিংক এখানে বসাও ("Click the Pic" এর ওপরের ছবি):
+  // =========================================================================
+  const coverPhotoLink = "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800&q=80";
+
+  // =========================================================================
+  // ২. দ্বিতীয় ধাপের গোলের মাঝখানের স্লাইডশোতে ৫-৬টি ছবির লিংক এখানে বসাও:
+  // =========================================================================
+  const photoLinks = [
+    "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=600&q=80",
+    "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=600&q=80",
+    "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=600&q=80",
+    "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=600&q=80",
+    "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&q=80",
+    "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=600&q=80"
+  ];
+  // =========================================================================
+
+  document.getElementById('cover-photo-img').src = coverPhotoLink;
+
+  let currentSlide = 0;
+  let slideTimer = null;
+
+  function initSlideshow() {
+    const container = document.getElementById('photo-slideshow');
+    const dotsWrap = document.getElementById('slider-dots');
+    container.innerHTML = '';
+    dotsWrap.innerHTML = '';
+
+    photoLinks.forEach((url, index) => {
+      const img = document.createElement('img');
+      img.src = url;
+      img.alt = `Birthday Slide ${index + 1}`;
+      img.className = 'slide-img' + (index === 0 ? ' active' : '');
+      container.appendChild(img);
+
+      const dot = document.createElement('span');
+      dot.className = 'dot' + (index === 0 ? ' active' : '');
+      dot.onclick = () => goToSlide(index);
+      dotsWrap.appendChild(dot);
+    });
+
+    startAutoSlide();
+  }
+
+  function goToSlide(index) {
+    const slides = document.querySelectorAll('.slide-img');
+    const dots = document.querySelectorAll('.dot');
+    if (!slides.length) return;
+
+    slides[currentSlide].classList.remove('active');
+    dots[currentSlide].classList.remove('active');
+
+    currentSlide = (index + slides.length) % slides.length;
+
+    slides[currentSlide].classList.add('active');
+    dots[currentSlide].classList.add('active');
+    startAutoSlide();
+  }
+
+  function changeSlide(step) {
+    goToSlide(currentSlide + step);
+  }
+
+  function startAutoSlide() {
+    clearInterval(slideTimer);
+    slideTimer = setInterval(() => {
+      changeSlide(1);
+    }, 3000);
+  }
+
+  // ক্যানভাস: ফোরগ্রাউন্ড বেলুন, ঝরে পড়া ফুল/পাপড়ি ও আতশবাজি
+  const canvas = document.getElementById('fx-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H;
+  let balloons = [];
+  let flowers = [];
+  let particles = [];
+  let fxActive = false;
+
+  function resizeCanvas() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  const balloonColors = [
+    ['#ff5e9c', '#b81d58'],
+    ['#ffd166', '#d48c00'],
+    ['#4cc9f0', '#1d6fa5'],
+    ['#b5179e', '#560bad'],
+    ['#06d6a0', '#047857'],
+    ['#ff7b54', '#c93b12']
+  ];
+
+  const flowerEmojis = ['🌹', '🌸', '🌺', '🌷', '🏵️'];
+
+  class Balloon {
+    constructor(initial = false) {
+      this.reset(initial);
+    }
+    reset(initial = false) {
+      this.r = Math.random() * 13 + 21;
+      this.x = Math.random() * (W - 60) + 30;
+      this.y = initial ? Math.random() * H + H * 0.25 : H + this.r + Math.random() * 120;
+      this.vy = -(Math.random() * 1.35 + 1.05);
+      this.sway = Math.random() * Math.PI * 2;
+      this.swaySpeed = Math.random() * 0.025 + 0.012;
+      this.palette = balloonColors[Math.floor(Math.random() * balloonColors.length)];
+    }
+    update() {
+      this.y += this.vy;
+      this.sway += this.swaySpeed;
+      this.x += Math.sin(this.sway) * 0.65;
+      if (this.y < -this.r * 2.5) this.reset(false);
+    }
+    draw() {
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(this.x, this.y + this.r * 1.15);
+      ctx.quadraticCurveTo(this.x + Math.sin(this.sway) * 10, this.y + this.r * 1.8, this.x, this.y + this.r * 2.4);
+      ctx.strokeStyle = 'rgba(255, 240, 200, 0.55)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      const grad = ctx.createRadialGradient(
+        this.x - this.r * 0.3, this.y - this.r * 0.35, this.r * 0.1,
+        this.x, this.y, this.r * 1.2
+      );
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(0.22, this.palette[0]);
+      grad.addColorStop(1, this.palette[1]);
+
+      ctx.beginPath();
+      ctx.ellipse(this.x, this.y, this.r * 0.92, this.r * 1.15, 0, 0, Math.PI * 2);
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(this.x - 4, this.y + this.r * 1.14);
+      ctx.lineTo(this.x + 4, this.y + this.r * 1.14);
+      ctx.lineTo(this.x, this.y + this.r * 1.24);
+      ctx.closePath();
+      ctx.fillStyle = this.palette[1];
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  class FallingFlower {
+    constructor(initial = false, yOverride = null) {
+      this.reset(initial, yOverride);
+    }
+    reset(initial = false, yOverride = null) {
+      this.size = Math.random() * 10 + 18;
+      this.x = Math.random() * W;
+      if (yOverride !== null) {
+        this.y = yOverride;
+      } else {
+        this.y = initial ? Math.random() * H : -30 - Math.random() * 140;
+      }
+      this.vy = Math.random() * 1.2 + 0.9;
+      this.vx = (Math.random() - 0.5) * 0.8;
+      this.angle = Math.random() * Math.PI * 2;
+      this.spin = (Math.random() - 0.5) * 0.04;
+      this.swayPhase = Math.random() * Math.PI * 2;
+      this.emoji = flowerEmojis[Math.floor(Math.random() * flowerEmojis.length)];
+    }
+    update() {
+      this.y += this.vy;
+      this.swayPhase += 0.025;
+      this.x += this.vx + Math.sin(this.swayPhase) * 0.6;
+      this.angle += this.spin;
+      if (this.y > H + 40) this.reset(false);
+    }
+    draw() {
+      ctx.save();
+      ctx.translate(this.x, this.y);
+      ctx.rotate(this.angle);
+      ctx.font = `${this.size}px serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(this.emoji, 0, 0);
+      ctx.restore();
+    }
+  }
+
+  class Spark {
+    constructor(x, y, color) {
+      this.x = x;
+      this.y = y;
+      const angle = Math.random() * Math.PI * 2;
+      const speed = Math.random() * 5.2 + 1.5;
+      this.vx = Math.cos(angle) * speed;
+      this.vy = Math.sin(angle) * speed;
+      this.alpha = 1;
+      this.decay = Math.random() * 0.018 + 0.014;
+      this.color = color;
+      this.size = Math.random() * 2.6 + 1.4;
+    }
+    update() {
+      this.vx *= 0.96;
+      this.vy = this.vy * 0.96 + 0.06;
+      this.x += this.vx;
+      this.y += this.vy;
+      this.alpha -= this.decay;
+    }
+    draw() {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, this.alpha);
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+      ctx.fillStyle = this.color;
+      ctx.shadowBlur = 10;
+      ctx.shadowColor = this.color;
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function createBurst(x, y) {
+    const colors = ['#ffe27a', '#ff4d8d', '#00f5d4', '#9b5de5', '#ff9e00', '#ffffff'];
+    const mainColor = colors[Math.floor(Math.random() * colors.length)];
+    for (let i = 0; i < 46; i++) {
+      particles.push(new Spark(x, y, i % 3 === 0 ? '#ffffff' : mainColor));
+    }
+  }
+
+  function launchMegaFireworks() {
+    for (let i = 0; i < 5; i++) {
+      setTimeout(() => {
+        createBurst(
+          Math.random() * (W * 0.75) + W * 0.12,
+          Math.random() * (H * 0.55) + H * 0.1
+        );
+      }, i * 250);
+    }
+  }
+
+  function burstFlowerShower() {
+    for (let i = 0; i < 14; i++) {
+      flowers.push(new FallingFlower(false, -20 - Math.random() * 180));
+    }
+  }
+
+  function animateFX() {
+    ctx.clearRect(0, 0, W, H);
+    if (fxActive) {
+      flowers.forEach(f => { f.update(); f.draw(); });
+      balloons.forEach(b => { b.update(); b.draw(); });
+
+      if (Math.random() < 0.032) {
+        createBurst(
+          Math.random() * (W * 0.8) + W * 0.1,
+          Math.random() * (H * 0.55) + H * 0.08
+        );
+      }
+    }
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+      particles[i].update();
+      particles[i].draw();
+      if (particles[i].alpha <= 0) particles.splice(i, 1);
+    }
+    requestAnimationFrame(animateFX);
+  }
+  animateFX();
+
+  // Happy Birthday সুর
+  let audioCtx = null;
+  let musicPlaying = false;
+  let melodyTimer = null;
+
+  function playBirthdayMelody() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    musicPlaying = true;
+    document.getElementById('music-btn').textContent = '🔇 মিউজিক';
+
+    const notes = [
+      [261.63, 0.3], [261.63, 0.3], [293.66, 0.6], [261.63, 0.6], [349.23, 0.6], [329.63, 1.0],
+      [261.63, 0.3], [261.63, 0.3], [293.66, 0.6], [261.63, 0.6], [392.00, 0.6], [349.23, 1.0],
+      [261.63, 0.3], [261.63, 0.3], [523.25, 0.6], [440.00, 0.6], [349.23, 0.6], [329.63, 0.6], [293.66, 1.0],
+      [466.16, 0.3], [466.16, 0.3], [440.00, 0.6], [349.23, 0.6], [392.00, 0.6], [349.23, 1.1]
+    ];
+
+    let time = audioCtx.currentTime + 0.1;
+    let totalDur = 0;
+
+    notes.forEach(([freq, dur]) => {
+      if (!musicPlaying) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, time);
+
+      gain.gain.setValueAtTime(0.001, time);
+      gain.gain.exponentialRampToValueAtTime(0.14, time + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.001, time + dur * 0.92);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(time);
+      osc.stop(time + dur);
+
+      time += dur * 0.95;
+      totalDur += dur * 950;
+    });
+
+    clearTimeout(melodyTimer);
+    melodyTimer = setTimeout(() => {
+      if (musicPlaying) playBirthdayMelody();
+    }, totalDur + 800);
+  }
+
+  function toggleMusic() {
+    if (musicPlaying) {
+      musicPlaying = false;
+      clearTimeout(melodyTimer);
+      document.getElementById('music-btn').textContent = '🎵 মিউজিক';
+    } else {
+      playBirthdayMelody();
+    }
+  }
+
+  function openBirthdaySurprise() {
+    document.getElementById('cover-screen').classList.add('hide');
+    const card = document.getElementById('card-container');
+    card.style.display = 'block';
+    setTimeout(() => card.classList.add('show'), 40);
+
+    initSlideshow();
+    fxActive = true;
+    balloons = Array.from({ length: 15 }, (_, i) => new Balloon(i < 7));
+    flowers = Array.from({ length: 18 }, (_, i) => new FallingFlower(i < 10));
+    launchMegaFireworks();
+    playBirthdayMelody();
+  }
+
+  function blowCandle() {
+    document.getElementById('cake-icon').textContent = '🍰✨';
+    document.getElementById('cake-text').textContent = 'ইয়ে! উইশ পূরণ হোক! 🎉';
+    launchMegaFireworks();
+    burstFlowerShower();
+  }
+
+  document.addEventListener('click', (e) => {
+    if (fxActive && e.target.tagName !== 'BUTTON' && !e.target.closest('.nav-arrow')) {
+      createBurst(e.clientX, e.clientY);
+    }
+  });
+</script>
+</body>
+</html>
